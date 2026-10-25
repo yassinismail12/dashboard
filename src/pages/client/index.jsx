@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import StaffManager from "@/components/StaffManager";
 import BookingsList from "@/components/BookingsList";
+import CommentReplies from "@/components/CommentReplies";
 
 const TABS = [
   { value: "overview", label: "Overview" },
@@ -1533,6 +1534,7 @@ const [promptSettings, setPromptSettings] = useState({
             </ResponsiveContainer>
           </div>
         </Card>
+        {clientId && <CommentReplies clientId={clientId} baseUrl={BASE_URL} />}
         </>)}
 
         {activeTab === "conversations" && (<>
