@@ -1017,6 +1017,24 @@ const [promptSettings, setPromptSettings] = useState({
             </Button>
           </div>
         </header>
+        {health.warnings?.some((w) => w.code === "CONNECTION_BROKEN") && (
+          <div role="alert" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4">
+            <div>
+              <p className="font-semibold text-red-800">Your assistant is disconnected</p>
+              <p className="text-sm text-red-700 mt-1">
+                Your Facebook/Instagram connection has expired, so customers are not getting replies. Reconnecting takes under a minute. Sign in with the Facebook account that is a full admin of your Page.
+              </p>
+            </div>
+            <Button
+              className="bg-red-600 hover:bg-red-700 text-white shrink-0"
+              onClick={() => {
+                window.location.href = `${BASE_URL}/auth/facebook?clientId=${encodeURIComponent(clientId)}`;
+              }}
+            >
+              Reconnect now
+            </Button>
+          </div>
+        )}
         <nav role="tablist" aria-label="Dashboard sections" className="flex gap-1 overflow-x-auto bg-white p-1.5 rounded-2xl shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((t) => (
             <button
