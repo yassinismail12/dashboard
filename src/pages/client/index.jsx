@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import StaffManager from "@/components/StaffManager";
 import BookingsList from "@/components/BookingsList";
+import QrKit from "@/components/QrKit";
+import ReviewLink from "@/components/ReviewLink";
 import CommentReplies from "@/components/CommentReplies";
 
 const TABS = [
@@ -1191,6 +1193,7 @@ const [promptSettings, setPromptSettings] = useState({
         </>)}
 
         {activeTab === "channels" && (<>
+          {clientId && <QrKit clientId={clientId} baseUrl={BASE_URL} />}
         <Card className="p-4 border-slate-200">
           <CardHeader>
             <CardTitle className="text-lg font-semibold">Facebook Page Connection</CardTitle>
@@ -1416,6 +1419,7 @@ const [promptSettings, setPromptSettings] = useState({
         {clientId && (
           <BookingsList clientId={clientId} baseUrl={BASE_URL} totalConversations={conversationStats.totalConversations} />
         )}
+        {clientId && <ReviewLink clientId={clientId} baseUrl={BASE_URL} />}
         {clientId && <StaffManager clientId={clientId} baseUrl={BASE_URL} />}
         </>)}
 
