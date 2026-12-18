@@ -166,7 +166,7 @@ export default function StaffManager({ clientId, baseUrl }) {
               <label className="text-xs font-medium text-slate-500">Appointment length (minutes)</label>
               <Input
                 type="number"
-                min="5"
+                min="10"
                 step="5"
                 value={form.appointmentDurationMinutes}
                 onChange={(e) =>
