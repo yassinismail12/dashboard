@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
 import BotHealth from "@/components/BotHealth";
+import FailureList from "@/components/FailureList";
 
 const API = "https://serverowned.onrender.com";
 const BOT_TYPE = "default";
@@ -622,6 +623,7 @@ if (buildMode === "form" || buildMode === "paste" || buildMode === "field") {
         </header>
 
         <BotHealth baseUrl={API} />
+        <FailureList baseUrl={API} />
 
         {/* Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
