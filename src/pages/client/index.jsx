@@ -209,6 +209,7 @@ const [promptSettings, setPromptSettings] = useState({
   });
 
   const [rawSection, setRawSection] = useState("mixed");
+  const [fieldAppend, setFieldAppend] = useState(false);
   const [rawText, setRawText] = useState("");
   const [rawFile, setRawFile] = useState(null);
 
@@ -481,6 +482,7 @@ const [promptSettings, setPromptSettings] = useState({
     inputType: "text",
   replace: Boolean(replaceOldKnowledge),
     section: rawSection,
+    append: buildMode === "field" && fieldAppend,
     text: rawText,
      promptConfig: {                           // ADD THIS
       tone: promptSettings.tone,
@@ -1972,7 +1974,11 @@ className="border rounded p-2 text-sm w-full min-h-[100px]"
             {buildMode === "field" ? (
   <div className="space-y-3">
     <div className="text-xs bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-800">
-      ⚡ <b>Update One Field</b> — replaces only the selected section. All other sections stay untouched. Replace Old Knowledge is automatically OFF.
+      ⚡ <b>Update One Field</b> — changes only the selected section. All other sections stay untouched. Replace Old Knowledge is automatically OFF.
+    </div>
+    <div className="flex gap-4 text-sm">
+      <label className="flex items-center gap-2"><input type="radio" checked={!fieldAppend} onChange={() => setFieldAppend(false)} /> Replace this section</label>
+      <label className="flex items-center gap-2"><input type="radio" checked={fieldAppend} onChange={() => setFieldAppend(true)} /> Add to this section (keep what's there)</label>
     </div>
     <div className="space-y-2">
       <label className="text-xs text-slate-600">Which section to update?</label>
