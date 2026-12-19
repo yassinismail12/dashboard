@@ -10,6 +10,7 @@ import StaffManager from "@/components/StaffManager";
 import BookingsList from "@/components/BookingsList";
 import QrKit from "@/components/QrKit";
 import ReviewLink from "@/components/ReviewLink";
+import StaffWhatsApp from "@/components/StaffWhatsApp";
 import CommentReplies from "@/components/CommentReplies";
 
 const TABS = [
@@ -1433,6 +1434,7 @@ const [promptSettings, setPromptSettings] = useState({
           <BookingsList clientId={clientId} baseUrl={BASE_URL} totalConversations={conversationStats.totalConversations} />
         )}
         {clientId && <ReviewLink clientId={clientId} baseUrl={BASE_URL} />}
+        {clientId && <StaffWhatsApp clientId={clientId} baseUrl={BASE_URL} />}
         {clientId && <StaffManager clientId={clientId} baseUrl={BASE_URL} />}
         </>)}
 
