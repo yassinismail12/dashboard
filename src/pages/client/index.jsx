@@ -210,6 +210,17 @@ const [promptSettings, setPromptSettings] = useState({
 
   const [rawSection, setRawSection] = useState("mixed");
   const [fieldAppend, setFieldAppend] = useState(false);
+  const [savedSection, setSavedSection] = useState(null); // null = loading, "" = nothing saved
+  useEffect(() => {
+    if (buildMode !== "field" || !clientId || !rawSection || rawSection === "mixed") return;
+    let off = false;
+    setSavedSection(null);
+    fetch(`${BASE_URL}/api/knowledge/section?clientId=${encodeURIComponent(clientId)}&section=${encodeURIComponent(rawSection)}`, { credentials: "include" })
+      .then((r) => r.json())
+      .then((j) => { if (!off) setSavedSection(j?.ok ? j.content || "" : ""); })
+      .catch(() => { if (!off) setSavedSection(""); });
+    return () => { off = true; };
+  }, [buildMode, clientId, rawSection]);
   const [rawText, setRawText] = useState("");
   const [rawFile, setRawFile] = useState(null);
 
@@ -1993,7 +2004,11 @@ className="border rounded p-2 text-sm w-full min-h-[100px]"
       </select>
     </div>
     <div className="space-y-2">
-      <label className="text-xs text-slate-600">New content for this section</label>
+      <label className="text-xs text-slate-600">Currently saved in this section</label>
+      <div className="border rounded p-2 text-xs bg-slate-50 max-h-40 overflow-auto whitespace-pre-wrap text-slate-700">
+        {savedSection === null ? "Loading..." : savedSection || "Nothing saved here through the dashboard yet. (Adding will start this section with your new text.)"}
+      </div>
+      <label className="text-xs text-slate-600">{fieldAppend ? "Text to add to this section" : "New content for this section (replaces the text above)"}</label>
       <textarea
         value={rawText}
         onChange={(e) => setRawText(e.target.value)}
