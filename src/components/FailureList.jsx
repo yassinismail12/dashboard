@@ -61,7 +61,17 @@ export default function FailureList({ baseUrl }) {
               <span><b>{i.clientName}</b> · {i.channel} · {KIND[i.kind] || i.kind} · {new Date(i.createdAt).toLocaleString()}</span>
               <Button size="sm" variant="outline" onClick={() => resolve(i._id)}>Done</Button>
             </div>
-            <div><span className="text-slate-500">Customer:</span> {i.question}</div>
+            {i.customerId ? (
+              <div className="text-xs">
+                <span className="text-slate-500">Who:</span>{" "}
+                {i.channel === "whatsapp" ? (
+                  <a className="text-emerald-700 underline" href={`https://wa.me/${i.customerId}`} target="_blank" rel="noreferrer">+{i.customerId}</a>
+                ) : (
+                  <span>{i.channel} user {i.customerId}</span>
+                )}
+              </div>
+            ) : null}
+            <div><span className="text-slate-500">Customer wrote:</span> {i.question}</div>
             <div><span className="text-slate-500">Bot:</span> {i.reply}</div>
             {i.detail ? <div className="text-xs text-amber-700">{i.detail}</div> : null}
           </div>
