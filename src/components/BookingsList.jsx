@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import AddBooking from "@/components/AddBooking";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CalendarDays, Loader2, RefreshCw } from "lucide-react";
@@ -25,6 +26,7 @@ export default function BookingsList({ clientId, baseUrl, totalConversations = 0
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [adding, setAdding] = useState(false);
 
   const load = async () => {
     try {
@@ -104,6 +106,7 @@ export default function BookingsList({ clientId, baseUrl, totalConversations = 0
                 {f.label}
               </Button>
             ))}
+            <Button size="sm" variant="outline" onClick={() => setAdding((v) => !v)}>{adding ? "Close" : "Add booking"}</Button>
             <Button size="sm" variant="ghost" onClick={load} aria-label="Refresh bookings">
               <RefreshCw size={14} />
             </Button>
@@ -116,6 +119,7 @@ export default function BookingsList({ clientId, baseUrl, totalConversations = 0
       </CardHeader>
 
       <CardContent className="p-0">
+        {adding && <AddBooking clientId={clientId} baseUrl={baseUrl} onAdded={load} />}
         {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
         {loading ? (
           <div className="flex items-center gap-2 text-slate-500 text-sm py-6">

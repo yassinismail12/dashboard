@@ -22,7 +22,7 @@ const TABS = [
   { value: "setup", label: "Bot Setup" },
 ];
 
-const BASE_URL = "https://serverowned.onrender.com";
+const BASE_URL = "https://bot.fusionegypt.com";
 const BOT_TYPE = "default";
 
 const BUSINESS_TYPE_OPTIONS = [

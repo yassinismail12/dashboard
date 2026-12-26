@@ -32,7 +32,7 @@ export default function Login() {
         setLoading(true);
 
         try {
-            const res = await fetch("https://serverowned.onrender.com/api/login", {
+            const res = await fetch("https://bot.fusionegypt.com/api/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 credentials: "include",
@@ -47,7 +47,7 @@ export default function Login() {
                 return;
             }
 
-            const meRes = await fetch("https://serverowned.onrender.com/api/me", {
+            const meRes = await fetch("https://bot.fusionegypt.com/api/me", {
                 credentials: "include",
             });
             if (!meRes.ok) {

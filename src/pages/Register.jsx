@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-const API = "https://serverowned.onrender.com";
+const API = "https://bot.fusionegypt.com";
 
 export default function Register() {
   const [name, setName] = useState("");

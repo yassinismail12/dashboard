@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import BotHealth from "@/components/BotHealth";
 import FailureList from "@/components/FailureList";
 
-const API = "https://serverowned.onrender.com";
+const API = "https://bot.fusionegypt.com";
 const BOT_TYPE = "default";
 
 const BUSINESS_TYPE_OPTIONS = [
