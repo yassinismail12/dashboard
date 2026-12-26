@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { MessageSquare, Users, Gauge, PlusCircle, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import Stat from "@/components/Stat";
+import ClientMetrics from "@/components/ClientMetrics";
 import ActivityChart from "@/components/ActivityChart";
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
@@ -647,6 +648,8 @@ if (buildMode === "form" || buildMode === "paste" || buildMode === "field") {
           </div>
           <ActivityChart data={chartData} />
         </Card>
+
+        <ClientMetrics baseUrl={API} />
 
         {/* Client Management */}
         <Card className="p-5">
