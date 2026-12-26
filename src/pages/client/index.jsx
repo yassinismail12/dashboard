@@ -11,6 +11,7 @@ import BookingsList from "@/components/BookingsList";
 import QrKit from "@/components/QrKit";
 import ReviewLink from "@/components/ReviewLink";
 import StaffWhatsApp from "@/components/StaffWhatsApp";
+import ChangePassword from "@/components/ChangePassword";
 import CalendarSettings from "@/components/CalendarSettings";
 import CommentReplies from "@/components/CommentReplies";
 
@@ -117,6 +118,7 @@ export default function ClientDashboard() {
   const [showConvoModal, setShowConvoModal] = useState(false);
   const [convoActionLoading, setConvoActionLoading] = useState({});
   const [activeTab, setActiveTab] = useState("overview");
+  const [changingPassword, setChangingPassword] = useState(false);
   useEffect(() => {
     document.querySelector('[role="tab"][aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
   }, [activeTab]);
@@ -1029,11 +1031,13 @@ const [promptSettings, setPromptSettings] = useState({
           </div>
 
           <div className="flex items-center gap-3">
+            <Button variant="outline" onClick={() => setChangingPassword((v) => !v)}>Change password</Button>
             <Button className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition" onClick={handleLogout}>
               Logout
             </Button>
           </div>
         </header>
+        {changingPassword && <ChangePassword baseUrl={BASE_URL} onClose={() => setChangingPassword(false)} />}
         {health.warnings?.some((w) => w.code === "CONNECTION_BROKEN") && (
           <div role="alert" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4">
             <div>
