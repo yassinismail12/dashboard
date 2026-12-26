@@ -11,6 +11,7 @@ import BookingsList from "@/components/BookingsList";
 import QrKit from "@/components/QrKit";
 import ReviewLink from "@/components/ReviewLink";
 import StaffWhatsApp from "@/components/StaffWhatsApp";
+import CalendarSettings from "@/components/CalendarSettings";
 import CommentReplies from "@/components/CommentReplies";
 
 const TABS = [
@@ -1436,6 +1437,7 @@ const [promptSettings, setPromptSettings] = useState({
         {clientId && <ReviewLink clientId={clientId} baseUrl={BASE_URL} />}
         {clientId && <StaffWhatsApp clientId={clientId} baseUrl={BASE_URL} />}
         {clientId && <StaffManager clientId={clientId} baseUrl={BASE_URL} />}
+        {clientId && <CalendarSettings clientId={clientId} baseUrl={BASE_URL} />}
         </>)}
 
         {activeTab === "overview" && (<>

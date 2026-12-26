@@ -7,6 +7,7 @@ const KIND = {
   human_handoff: "Passed to a human",
   price_guard: "Price corrected",
   time_guard: "Time corrected",
+  calendar_error: "Calendar problem",
 };
 
 // Admin-only: every time a bot struggled, so the answer can be added to that client's knowledge.

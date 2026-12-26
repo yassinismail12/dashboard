@@ -57,7 +57,7 @@ export default function BookingsList({ clientId, baseUrl, totalConversations = 0
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "Cancel failed");
-      setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status: "cancelled" } : a)));
+      setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status: "cancelled", calendarSync: data.calendarRemoved === false ? "remove_failed" : a.calendarSync } : a)));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -145,6 +145,12 @@ export default function BookingsList({ clientId, baseUrl, totalConversations = 0
                           <div className="text-xs text-slate-400">
                             {a.bookingId} · via {a.channel}
                           </div>
+                          {["pending", "needs_review"].includes(a.calendarSync) && (
+                            <div className="text-xs text-amber-700">Not confirmed to the patient: check your calendar and contact them.</div>
+                          )}
+                          {a.calendarSync === "remove_failed" && (
+                            <div className="text-xs text-amber-700">Cancelled here, but still in your calendar: delete it there.</div>
+                          )}
                         </div>
                         <div className="flex items-center gap-2">
                           <span
