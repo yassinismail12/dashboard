@@ -50,7 +50,7 @@ export default function BotHealth({ baseUrl }) {
       <CardHeader className="p-0 mb-3">
         <div className="flex items-center justify-between gap-3">
           <CardTitle className="flex items-center gap-3 text-slate-900">
-            <Activity size={18} className="text-emerald-500" />
+            <Activity size={18} className="text-blue-600" />
             <span className="text-lg font-medium">Bot health</span>
           </CardTitle>
           <Button size="sm" variant="outline" disabled={running} onClick={runNow}>

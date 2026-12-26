@@ -1,8 +1,7 @@
 // src/pages/ClientDashboard.jsx
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
-import { MessageSquare, Gauge, Users } from "lucide-react";
+import { MessageSquare, Gauge, Users, ShoppingBag, CalendarCheck, UserPlus, MessageCircle, Instagram, Phone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -12,6 +11,8 @@ import QrKit from "@/components/QrKit";
 import ReviewLink from "@/components/ReviewLink";
 import StaffWhatsApp from "@/components/StaffWhatsApp";
 import ChangePassword from "@/components/ChangePassword";
+import Stat from "@/components/Stat";
+import ActivityChart from "@/components/ActivityChart";
 import CalendarSettings from "@/components/CalendarSettings";
 import CommentReplies from "@/components/CommentReplies";
 
@@ -21,9 +22,34 @@ const TABS = [
   { value: "bookings", label: "Bookings" },
   { value: "channels", label: "Channels" },
   { value: "setup", label: "Bot Setup" },
+  { value: "settings", label: "Settings" },
 ];
 
 const BASE_URL = "https://bot.fusionegypt.com";
+
+const CHANNEL_BADGE = {
+  web: "bg-slate-100 text-slate-700",
+  messenger: "bg-blue-50 text-blue-700",
+  instagram: "bg-pink-50 text-pink-700",
+  whatsapp: "bg-emerald-50 text-emerald-700",
+};
+
+function ChannelHeader({ icon, tone, title, connected }) {
+  const Icon = icon;
+  return (
+    <CardHeader className="p-0 mb-3 flex flex-row items-center justify-between gap-3">
+      <CardTitle className="flex items-center gap-3 text-lg font-medium">
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tone}`}>
+          <Icon size={18} />
+        </span>
+        {title}
+      </CardTitle>
+      <span className={`shrink-0 text-xs font-medium px-2.5 py-1 rounded-full ${connected ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+        {connected ? "Connected" : "Not connected"}
+      </span>
+    </CardHeader>
+  );
+}
 const BOT_TYPE = "default";
 
 const BUSINESS_TYPE_OPTIONS = [
@@ -117,7 +143,10 @@ export default function ClientDashboard() {
   const [currentConvos, setCurrentConvos] = useState([]);
   const [showConvoModal, setShowConvoModal] = useState(false);
   const [convoActionLoading, setConvoActionLoading] = useState({});
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState(() =>
+    // Google sends people back with ?calendar=..., and that card lives in Settings.
+    new URLSearchParams(window.location.search).has("calendar") ? "settings" : "overview"
+  );
   const [changingPassword, setChangingPassword] = useState(false);
   useEffect(() => {
     document.querySelector('[role="tab"][aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
@@ -1022,22 +1051,17 @@ const [promptSettings, setPromptSettings] = useState({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-3 sm:p-6 md:p-10">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm">
+    <div className="min-h-screen bg-slate-50 px-3 py-4 sm:px-6 sm:py-6">
+      <div className="mx-auto max-w-6xl space-y-5">
+        <header className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-slate-900">Client Dashboard</h1>
-            <p className="text-slate-500 mt-1">Your personal usage and conversations.</p>
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Client Dashboard</h1>
+            <p className="text-sm text-slate-500 mt-0.5">Your personal usage and conversations.</p>
           </div>
-
-          <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={() => setChangingPassword((v) => !v)}>Change password</Button>
-            <Button className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition" onClick={handleLogout}>
-              Logout
-            </Button>
-          </div>
+          <Button variant="outline" className="shrink-0" onClick={handleLogout}>
+            Logout
+          </Button>
         </header>
-        {changingPassword && <ChangePassword baseUrl={BASE_URL} onClose={() => setChangingPassword(false)} />}
         {health.warnings?.some((w) => w.code === "CONNECTION_BROKEN") && (
           <div role="alert" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4">
             <div>
@@ -1056,15 +1080,15 @@ const [promptSettings, setPromptSettings] = useState({
             </Button>
           </div>
         )}
-        <nav role="tablist" aria-label="Dashboard sections" className="flex gap-1 overflow-x-auto bg-white p-1.5 rounded-2xl shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <nav role="tablist" aria-label="Dashboard sections" className="flex gap-1 overflow-x-auto bg-white p-1 rounded-xl border border-slate-200 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((t) => (
             <button
               key={t.value}
               role="tab"
               aria-selected={activeTab === t.value}
               onClick={() => setActiveTab(t.value)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
-                activeTab === t.value ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
+              className={`px-3 sm:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+                activeTab === t.value ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
               {t.label}
@@ -1073,15 +1097,15 @@ const [promptSettings, setPromptSettings] = useState({
         </nav>
 
         {activeTab === "setup" && (<>
-        <Card className="p-4 border-slate-200">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg font-semibold">Bot Setup</CardTitle>
+        <Card className="p-5">
+          <CardHeader className="p-0 mb-3 flex flex-row items-center justify-between gap-3">
+            <CardTitle className="text-lg font-medium">Bot Setup</CardTitle>
             <div className={`text-xs px-2 py-1 rounded border ${buildBadgeClass()}`}>
               {buildBadge()} • v{Number(knowledgeVersion || 0)}
             </div>
           </CardHeader>
 
-          <CardContent className="space-y-3">
+          <CardContent className="p-0 space-y-3">
             <p className="text-sm text-slate-600">
               Add your business data once. We'll convert it into knowledge chunks to power your chatbot. After it's built,
               connections are unlocked.
@@ -1089,11 +1113,11 @@ const [promptSettings, setPromptSettings] = useState({
 
             {!botReady ? (
               <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-                🔒 Connections are locked until your bot is built.
+                Connections are locked until your bot is built.
               </div>
             ) : (
               <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3">
-                ✅ Bot is built. Connections are unlocked.
+                Bot is built. Connections are unlocked.
               </div>
             )}
 
@@ -1139,7 +1163,7 @@ const [promptSettings, setPromptSettings] = useState({
                       ) : null}
                     </div>
                   ) : (
-                    <div className="text-sm font-medium text-green-700 mt-1">✅ Looks good</div>
+                    <div className="text-sm font-medium text-green-700 mt-1">Looks good</div>
                   )}
                 </div>
               </div>
@@ -1172,15 +1196,15 @@ const [promptSettings, setPromptSettings] = useState({
           </CardContent>
         </Card>
 
-        <Card className="p-4 border-slate-200">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg font-semibold">System Warnings</CardTitle>
+        <Card className="p-5">
+          <CardHeader className="p-0 mb-3 flex flex-row items-center justify-between gap-3">
+            <CardTitle className="text-lg font-medium">System Warnings</CardTitle>
             <div className={`text-xs px-2 py-1 rounded border ${statusBadge(health.status)}`}>
               {healthLoading ? "checking..." : health.status}
             </div>
           </CardHeader>
 
-          <CardContent className="space-y-3">
+          <CardContent className="p-0 space-y-3">
             <p className="text-sm text-slate-600">
               Simple checks to warn you if something might affect message delivery or response quality.
             </p>
@@ -1198,7 +1222,7 @@ const [promptSettings, setPromptSettings] = useState({
               </div>
             ) : (
               <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-3">
-                ✅ No warnings right now.
+                No warnings right now.
               </div>
             )}
 
@@ -1212,12 +1236,9 @@ const [promptSettings, setPromptSettings] = useState({
         </>)}
 
         {activeTab === "channels" && (<>
-          {clientId && <QrKit clientId={clientId} baseUrl={BASE_URL} />}
-        <Card className="p-4 border-slate-200">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold">Facebook Page Connection</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
+        <Card className="p-5">
+          <ChannelHeader icon={MessageCircle} tone="bg-blue-50 text-blue-600" title="Facebook Page Connection" connected={Boolean(pageId)} />
+          <CardContent className="p-0 space-y-3">
             <p className="text-sm text-gray-600">
               Connect your Facebook Page to enable Messenger chatbot features and manage messages directly.
             </p>
@@ -1245,87 +1266,21 @@ const [promptSettings, setPromptSettings] = useState({
                 window.location.href = `${BASE_URL}/auth/facebook?clientId=${encodeURIComponent(clientId)}`;
               }}
               disabled={!botReady}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg disabled:opacity-50"
-              title={!botReady ? connectDisabledReason : ""}
+                            title={!botReady ? connectDisabledReason : ""}
             >
               Connect Facebook Page
             </Button>
 
-            {/* ── Instagram Account (linked via Facebook Page) ── */}
-            <div className="mt-2 border rounded-xl p-4 bg-gradient-to-br from-fuchsia-50 to-pink-50">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  {/* Instagram gradient icon */}
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                      <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#f9a825" />
-                        <stop offset="40%" stopColor="#e91e63" />
-                        <stop offset="100%" stopColor="#7b1fa2" />
-                      </linearGradient>
-                    </defs>
-                    <rect x="2" y="2" width="20" height="20" rx="5" stroke="url(#ig-grad)" strokeWidth="2" fill="none" />
-                    <circle cx="12" cy="12" r="4" stroke="url(#ig-grad)" strokeWidth="2" fill="none" />
-                    <circle cx="17.5" cy="6.5" r="1" fill="url(#ig-grad)" />
-                  </svg>
-                  <span className="font-semibold text-slate-800 text-sm">Instagram Account</span>
-                </div>
-                {ig.connected ? (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 border border-green-200 font-medium">
-                    ✅ Connected
-                  </span>
-                ) : (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 font-medium">
-                    Not connected
-                  </span>
-                )}
-              </div>
-
-              {ig.connected ? (
-                <div className="flex items-center gap-3">
-                  {ig.igProfilePicUrl ? (
-                    <img
-                      src={ig.igProfilePicUrl}
-                      alt={ig.igName || ig.igUsername}
-                      className="w-12 h-12 rounded-full object-cover border-2 border-pink-200 shadow-sm flex-shrink-0"
-                      onError={(e) => { e.currentTarget.style.display = "none"; }}
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-fuchsia-400 to-pink-500 flex items-center justify-center flex-shrink-0 shadow-sm">
-                      <span className="text-white text-lg font-bold">
-                        {(ig.igName || ig.igUsername || "?")[0].toUpperCase()}
-                      </span>
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    {ig.igName && (
-                      <div className="text-sm font-semibold text-slate-800 truncate">{ig.igName}</div>
-                    )}
-                    {ig.igUsername && (
-                      <div className="text-sm text-pink-600 font-medium truncate">@{ig.igUsername}</div>
-                    )}
-                    {ig.igId && (
-                      <div className="text-xs text-slate-400 mt-0.5">ID: {ig.igId}</div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs text-slate-500">
-                  Connect your Facebook Page above — if your Page is linked to an Instagram Business account, it will appear here automatically.
-                </p>
-              )}
-            </div>
-
             <div className="mt-4 border rounded-xl p-4 bg-slate-50">
-              <div className="flex items-start justify-between gap-3 flex-wrap">
-                <div className="min-w-[240px]">
+              <div className="grid gap-3 sm:grid-cols-2 items-start">
+                <div className="min-w-0">
                   <div className="font-semibold text-slate-800">Webhook Subscription</div>
                   <p className="text-xs text-slate-600 mt-1">
                     Proves <b>pages_manage_metadata</b> to subscribe the Page to events and receive webhooks.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 sm:justify-end">
                   <Button
                     variant="outline"
                     onClick={async () => {
@@ -1346,7 +1301,7 @@ const [promptSettings, setPromptSettings] = useState({
                   <div className="text-xs text-slate-500 mt-1">Type: {webhookStatus.lastWebhookType || "—"}</div>
                 </div>
 
-                <div className="bg-white rounded-lg p-3 border w-full sm:w-auto">
+                <div className="bg-white rounded-lg p-3 border">
                   <div className="flex items-center justify-between">
                     <div className="text-slate-500 text-xs">Subscribed fields</div>
 
@@ -1384,12 +1339,49 @@ const [promptSettings, setPromptSettings] = useState({
           </CardContent>
         </Card>
 
-        <Card className="p-4 border-slate-200">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold">WhatsApp Connection (Embedded Signup)</CardTitle>
-          </CardHeader>
+        <Card className="p-5">
+          <ChannelHeader icon={Instagram} tone="bg-pink-50 text-pink-600" title="Instagram Account" connected={Boolean(ig.connected)} />
+          <CardContent className="p-0">
+              {ig.connected ? (
+                <div className="flex items-center gap-3">
+                  {ig.igProfilePicUrl ? (
+                    <img
+                      src={ig.igProfilePicUrl}
+                      alt={ig.igName || ig.igUsername}
+                      className="w-12 h-12 rounded-full object-cover border-2 border-slate-200 shadow-sm flex-shrink-0"
+                      onError={(e) => { e.currentTarget.style.display = "none"; }}
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-pink-500 flex items-center justify-center flex-shrink-0 shadow-sm">
+                      <span className="text-white text-lg font-bold">
+                        {(ig.igName || ig.igUsername || "?")[0].toUpperCase()}
+                      </span>
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    {ig.igName && (
+                      <div className="text-sm font-semibold text-slate-800 truncate">{ig.igName}</div>
+                    )}
+                    {ig.igUsername && (
+                      <div className="text-sm text-slate-600 font-medium truncate">@{ig.igUsername}</div>
+                    )}
+                    {ig.igId && (
+                      <div className="text-xs text-slate-400 mt-0.5">ID: {ig.igId}</div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  Connect your Facebook Page above — if your Page is linked to an Instagram Business account, it will appear here automatically.
+                </p>
+              )}
+          </CardContent>
+        </Card>
 
-          <CardContent className="space-y-3">
+        <Card className="p-5">
+          <ChannelHeader icon={Phone} tone="bg-emerald-50 text-emerald-600" title="WhatsApp Connection (Embedded Signup)" connected={Boolean(wa.connected)} />
+
+          <CardContent className="p-0 space-y-3">
             {!botReady ? (
               <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
                 🔒 {connectDisabledReason}
@@ -1432,150 +1424,69 @@ const [promptSettings, setPromptSettings] = useState({
             </div>
           </CardContent>
         </Card>
+        {clientId && <QrKit clientId={clientId} baseUrl={BASE_URL} />}
         </>)}
 
-        {activeTab === "bookings" && (<>
-        {clientId && (
+        {activeTab === "bookings" && clientId && (
           <BookingsList clientId={clientId} baseUrl={BASE_URL} totalConversations={conversationStats.totalConversations} />
         )}
-        {clientId && <ReviewLink clientId={clientId} baseUrl={BASE_URL} />}
+
+        {activeTab === "settings" && (<>
         {clientId && <StaffWhatsApp clientId={clientId} baseUrl={BASE_URL} />}
         {clientId && <StaffManager clientId={clientId} baseUrl={BASE_URL} />}
+        {clientId && <ReviewLink clientId={clientId} baseUrl={BASE_URL} />}
         {clientId && <CalendarSettings clientId={clientId} baseUrl={BASE_URL} />}
+        {changingPassword ? (
+          <ChangePassword baseUrl={BASE_URL} onClose={() => setChangingPassword(false)} />
+        ) : (
+          <Card className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-medium text-slate-900">Account</h2>
+              <p className="text-sm text-slate-500 mt-1">The password you log in with.</p>
+            </div>
+            <Button variant="outline" onClick={() => setChangingPassword(true)}>Change password</Button>
+          </Card>
+        )}
         </>)}
 
         {activeTab === "overview" && (<>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5">
-          <Card className="hover:shadow-md transition-shadow duration-150">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-slate-700">
-                <MessageSquare size={18} className="text-sky-500" />
-                <div className="text-sm">Messages Used</div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <div className="text-3xl font-bold text-slate-900">{used?.toLocaleString()}</div>
-              <p className="text-slate-500 text-sm mt-1">Out of {quota?.toLocaleString()}</p>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-md transition-shadow duration-150">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-slate-700">
-                <Gauge size={18} className="text-sky-500" />
-                <div className="text-sm">Remaining Quota</div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <div className="text-3xl font-bold text-slate-900">{(remaining ?? 0).toLocaleString()}</div>
-              <p className="text-slate-500 text-sm mt-1">{(((remaining ?? 0) / (quota || 1)) * 100).toFixed(0)}% left</p>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-md transition-shadow duration-150">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-slate-700">
-                <MessageSquare size={18} className="text-sky-500" />
-                <div className="text-sm">Conversations</div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <div className="text-3xl font-bold text-slate-900">{conversationStats.totalConversations}</div>
-              <p className="text-slate-500 text-sm mt-1">
-                Avg {conversationStats.avgMessages} msgs • {conversationStats.activeToday} active today
-              </p>
-
-              <div className="space-y-1 text-sm mt-3">
-                <p><span className="font-medium">Web:</span> {conversationStats.bySource?.web ?? 0}</p>
-                <p><span className="font-medium">Messenger:</span> {conversationStats.bySource?.messenger ?? 0}</p>
-                <p><span className="font-medium">Instagram:</span> {conversationStats.bySource?.instagram ?? 0}</p>
-                <p><span className="font-medium">WhatsApp:</span> {conversationStats.bySource?.whatsapp ?? 0}</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-md transition-shadow duration-150">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-slate-700">
-                <Users size={18} className="text-green-500" />
-                <div className="text-sm">Human Requests</div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <div className="text-3xl font-bold text-slate-900">{humanRequests}</div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-md transition-shadow duration-150">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-slate-700">
-                <Users size={18} className="text-orange-500" />
-                <div className="text-sm">Orders</div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <div className="text-3xl font-bold text-slate-900">{orderRequests}</div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-md transition-shadow duration-150">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-slate-700">
-                <Users size={18} className="text-violet-500" />
-                <div className="text-sm">Booking Requests</div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <div className="text-3xl font-bold text-slate-900">{tourRequests}</div>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+          <Stat icon={MessageSquare} label="Messages Used" value={used?.toLocaleString()} hint={`Out of ${quota?.toLocaleString()}`}>
+            <div className="mt-3 h-1.5 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
+              <div className="h-full rounded-full bg-blue-600" style={{ width: `${Math.min(100, ((used || 0) / (quota || 1)) * 100)}%` }} />
+            </div>
+          </Stat>
+          <Stat icon={Gauge} label="Remaining Quota" value={(remaining ?? 0).toLocaleString()} hint={`${(((remaining ?? 0) / (quota || 1)) * 100).toFixed(0)}% left`} />
+          <Stat icon={MessageSquare} label="Conversations" value={conversationStats.totalConversations} hint={`Avg ${conversationStats.avgMessages} msgs • ${conversationStats.activeToday} active today`}>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+              {[["Web", "web"], ["Messenger", "messenger"], ["Instagram", "instagram"], ["WhatsApp", "whatsapp"]].map(([label, key]) => (
+                <div key={key} className="flex justify-between gap-2">
+                  <dt className="text-slate-500">{label}</dt>
+                  <dd className="font-medium tabular-nums">{conversationStats.bySource?.[key] ?? 0}</dd>
+                </div>
+              ))}
+            </dl>
+          </Stat>
         </div>
-<Card className="hover:shadow-md transition-shadow duration-150">
-  <CardHeader>
-    <CardTitle className="flex items-center gap-3 text-slate-700">
-      <Users size={18} className="text-emerald-500" />
-      <div className="text-sm">Leads Collected</div>
-    </CardTitle>
-  </CardHeader>
-  <CardContent className="text-center">
-    <div className="text-3xl font-bold text-slate-900">{leadRequests}</div>
-    <p className="text-slate-500 text-sm mt-1">name &amp; phone captured, all channels</p>
-  </CardContent>
-</Card>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+          <Stat icon={Users} label="Human Requests" value={humanRequests} />
+          <Stat icon={ShoppingBag} label="Orders" value={orderRequests} />
+          <Stat icon={CalendarCheck} label="Booking Requests" value={tourRequests} />
+          <Stat icon={UserPlus} label="Leads Collected" value={leadRequests} hint="name & phone captured, all channels" />
+        </div>
         <Card className="p-5">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
-            <div className="flex items-center gap-3">
-              <Gauge size={18} className="text-sky-500" />
-              <div>
-                <h2 className="text-lg font-medium text-slate-900">Message Activity</h2>
-                <p className="text-slate-500 text-sm">Track messages by timeframe</p>
-              </div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 className="text-lg font-medium text-slate-900">Message Activity</h2>
+              <p className="text-slate-500 text-sm">Track messages by timeframe</p>
             </div>
-
-            <div className="flex items-center gap-3">
-              <select
-                value={mode}
-                onChange={(e) => setMode(e.target.value)}
-                className="border rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-200"
-              >
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-              </select>
-            </div>
+            <select value={mode} onChange={(e) => setMode(e.target.value)} className="px-3 py-1 text-sm">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
           </div>
-
-          <div className="h-[320px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="label" />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Line type="basis" dataKey="messages" stroke="#2563eb" strokeWidth={3} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <ActivityChart data={chartData} />
         </Card>
         {clientId && <CommentReplies clientId={clientId} baseUrl={BASE_URL} />}
         </>)}
@@ -1584,8 +1495,8 @@ const [promptSettings, setPromptSettings] = useState({
         <Card className="p-5">
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-4">
             <div className="flex items-center gap-3">
-              <Users size={18} className="text-sky-500" />
-              <h2 className="text-xl font-semibold text-slate-900">Your Conversations</h2>
+              <MessageSquare size={18} className="text-blue-600" />
+              <h2 className="text-lg font-medium text-slate-900">Your Conversations</h2>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -1608,7 +1519,7 @@ const [promptSettings, setPromptSettings] = useState({
           </div>
 
           <div className="text-sm text-slate-500">
-            Open the modal to view conversation details. Messenger and Instagram conversations in human mode get a per-conversation resume button.
+            Press View All to read your conversations. Messenger and Instagram conversations handled by a person have a Resume Bot button.
           </div>
         </Card>
         </>)}
@@ -2078,14 +1989,20 @@ className="border rounded p-2 text-sm w-full min-h-[100px]"
                 const isHumanMode = Boolean(c.humanEscalation);
 
                 return (
-                  <div key={c._id || idx} className="border rounded-lg p-3 bg-white shadow-sm">
+                  <div key={c._id || idx} className="border rounded-xl p-3 sm:p-4 bg-white">
                     <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
                       <div>
-                        <p className="text-red-500 font-semibold mb-1">Conversation #{idx + 1}</p>
-                        <p className="font-medium">{convoUserId}</p>
-                        <div className="text-xs text-slate-500 mt-1">
-                          Source: {c.source || "—"} • Updated: {formatDateTime(c.updatedAt)}
+                        <p className="text-xs text-slate-500 mb-1">Conversation #{idx + 1}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-medium break-all">{convoUserId}</p>
+                          <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${CHANNEL_BADGE[c.source] || "bg-slate-100 text-slate-600"}`}>{c.source || "—"}</span>
+                          {canResume && (
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${isHumanMode ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>
+                              {isHumanMode ? "With your team" : "Bot replying"}
+                            </span>
+                          )}
                         </div>
+                        <div className="text-xs text-slate-500 mt-1">Updated: {formatDateTime(c.updatedAt)}</div>
 
                         {canResume ? (
                           <div className="flex items-center gap-2">
@@ -2109,18 +2026,18 @@ className="border rounded p-2 text-sm w-full min-h-[100px]"
                       </div>
                     </div>
 
-                    <div className="pl-2 space-y-2 mt-3">
+                    <div className="space-y-2 mt-3">
                       {c.history?.length ? (
                         c.history.map((msg, i) => (
-                          <p key={i} className="text-sm">
-                            <strong className={msg.role === "user" ? "text-slate-800" : "text-sky-600"}>
-                              {msg.role === "user" ? "User" : "Assistant"}:
-                            </strong>{" "}
-                            {msg.content}
-                          </p>
+                          <div key={i} className={`flex ${msg.role === "user" ? "justify-start" : "justify-end"}`}>
+                            <p className={`max-w-[85%] rounded-xl px-3 py-2 text-sm whitespace-pre-wrap break-words ${msg.role === "user" ? "bg-slate-100 text-slate-800" : "bg-blue-50 text-slate-900"}`}>
+                              <strong className="block text-xs text-slate-500">{msg.role === "user" ? "User" : "Assistant"}</strong>
+                              {msg.content}
+                            </p>
+                          </div>
                         ))
                       ) : (
-                        <p className="text-sm text-gray-400">No messages</p>
+                        <p className="text-sm text-slate-400">No messages</p>
                       )}
                     </div>
                   </div>

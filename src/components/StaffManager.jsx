@@ -136,7 +136,7 @@ export default function StaffManager({ clientId, baseUrl }) {
       .join(" · ");
 
   return (
-    <Card className="p-4 border-l-4 border-teal-600">
+    <Card className="p-5">
       <CardHeader className="p-0 mb-3">
         <CardTitle>Staff &amp; Hours</CardTitle>
         <p className="text-xs text-slate-500 mt-1">

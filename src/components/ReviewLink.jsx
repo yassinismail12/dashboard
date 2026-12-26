@@ -51,7 +51,7 @@ export default function ReviewLink({ clientId, baseUrl }) {
     <Card className="p-5">
       <CardHeader className="p-0 mb-3">
         <CardTitle className="flex items-center gap-3 text-slate-900">
-          <Star size={18} className="text-amber-500" />
+          <Star size={18} className="text-blue-600" />
           <span className="text-lg font-medium">Google reviews after a visit</span>
         </CardTitle>
         <p className="text-sm text-slate-500 mt-1">

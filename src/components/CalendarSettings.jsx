@@ -91,7 +91,7 @@ export default function CalendarSettings({ clientId, baseUrl }) {
         ) : null}
         {info.needsAttention > 0 ? (
           <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
-            {info.needsAttention} booking(s) need checking in your calendar. They are marked in the list above.
+            {info.needsAttention} booking(s) need checking in your calendar. They are marked on the Bookings tab.
           </div>
         ) : null}
 

@@ -68,7 +68,7 @@ export default function AddBooking({ clientId, baseUrl, onAdded }) {
   const select = "border rounded-lg px-3 py-2 text-sm w-full";
   return (
     <div className="border rounded-lg p-3 mb-4 space-y-2 bg-slate-50">
-      {staff.length === 0 ? <p className="text-sm text-slate-500">Add a doctor under Staff &amp; Hours first.</p> : null}
+      {staff.length === 0 ? <p className="text-sm text-slate-500">Add a doctor first, in Settings under Staff &amp; Hours.</p> : null}
       <div className="grid gap-2 md:grid-cols-3">
         <select className={select} value={form.staffId} onChange={(e) => set({ staffId: e.target.value })} aria-label="Doctor">
           {staff.map((s) => <option key={s._id} value={s._id}>{s.name}</option>)}

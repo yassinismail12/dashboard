@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { MessageSquare, Users, Gauge, PlusCircle, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import Stat from "@/components/Stat";
+import ActivityChart from "@/components/ActivityChart";
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
 import BotHealth from "@/components/BotHealth";
@@ -604,19 +605,17 @@ if (buildMode === "form" || buildMode === "paste" || buildMode === "field") {
   const remaining = quota - used;
 
   return (
-    <div className="min-h-screen bg-slate-50 p-3 sm:p-6 md:p-10">
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="min-h-screen bg-slate-50 px-3 py-4 sm:px-6 sm:py-6">
+      <div className="mx-auto max-w-7xl space-y-5">
         {/* Header */}
-        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm">
+        <header className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-slate-900">Messages Dashboard</h1>
-            <p className="text-slate-500 mt-1">Weekly activity and usage at a glance.</p>
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Messages Dashboard</h1>
+            <p className="text-sm text-slate-500 mt-0.5">Weekly activity and usage at a glance.</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="text-right">
-              <div className="text-sm text-slate-500">Logged in</div>
-            </div>
-            <Button className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition" onClick={handleLogout}>
+            <span className="hidden sm:inline text-sm text-slate-500">Logged in</span>
+            <Button variant="outline" onClick={handleLogout}>
               Logout
             </Button>
           </div>
@@ -626,103 +625,37 @@ if (buildMode === "form" || buildMode === "paste" || buildMode === "field") {
         <FailureList baseUrl={API} />
 
         {/* Stat Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <Card className="hover:shadow-md transition-shadow duration-150">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-slate-700">
-                <Users size={18} className="text-sky-500" />
-                <div className="text-sm">Total Clients</div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-slate-900">{totalClients}</div>
-              <p className="text-slate-500 text-sm mt-1">Active this month</p>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-md transition-shadow duration-150">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-slate-700">
-                <MessageSquare size={18} className="text-sky-500" />
-                <div className="text-sm">Messages Used</div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-slate-900">{used.toLocaleString()}</div>
-              <p className="text-slate-500 text-sm mt-1">Out of {quota.toLocaleString()}</p>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-md transition-shadow duration-150">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-slate-700">
-                <Gauge size={18} className="text-sky-500" />
-                <div className="text-sm">Remaining Quota</div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-slate-900">{remaining.toLocaleString()}</div>
-              <p className="text-slate-500 text-sm mt-1">{((remaining / quota) * 100).toFixed(0)}% left</p>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-md transition-shadow duration-150">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3 text-slate-700">
-                <MessageSquare size={18} className="text-sky-500" />
-                <div className="text-sm">Conversations</div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-slate-900">{conversationStats.totalConversations}</div>
-              <p className="text-slate-500 text-sm mt-1">
-                Avg {conversationStats.avgMessages} msgs • {conversationStats.activeToday} active today
-              </p>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+          <Stat icon={Users} label="Total Clients" value={totalClients} hint="Active this month" />
+          <Stat icon={MessageSquare} label="Messages Used" value={used.toLocaleString()} hint={`Out of ${quota.toLocaleString()}`} />
+          <Stat icon={Gauge} label="Remaining Quota" value={remaining.toLocaleString()} hint={`${((remaining / quota) * 100).toFixed(0)}% left`} />
+          <Stat icon={MessageSquare} label="Conversations" value={conversationStats.totalConversations} hint={`Avg ${conversationStats.avgMessages} msgs • ${conversationStats.activeToday} active today`} />
         </div>
 
         {/* Chart */}
         <Card className="p-5">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
-            <div className="flex items-center gap-3">
-              <Gauge size={18} className="text-sky-500" />
-              <div>
-                <h2 className="text-lg font-medium text-slate-900">Message Activity</h2>
-                <p className="text-slate-500 text-sm">Track messages by timeframe</p>
-              </div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 className="text-lg font-medium text-slate-900">Message Activity</h2>
+              <p className="text-slate-500 text-sm">Track messages by timeframe</p>
             </div>
-            <select
-              value={mode}
-              onChange={(e) => setMode(e.target.value)}
-              className="border rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-sky-200"
-            >
+            <select value={mode} onChange={(e) => setMode(e.target.value)} className="px-3 py-1 text-sm">
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
               <option value="monthly">Monthly</option>
             </select>
           </div>
-          <div className="h-[320px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="label" />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Line type="basis" dataKey="messages" stroke="#2563eb" strokeWidth={3} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <ActivityChart data={chartData} />
         </Card>
 
         {/* Client Management */}
         <Card className="p-5">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-3">
-              <Users size={18} className="text-sky-500" />
+              <Users size={18} className="text-blue-600" />
               <h2 className="text-xl font-semibold text-slate-900">Client Management</h2>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex w-full sm:w-auto items-center gap-2">
               <Button
                 className="flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-2 text-sm sm:text-base w-full sm:w-auto"
                 onClick={() => { resetForm(); setShowForm(true); }}
@@ -736,8 +669,8 @@ if (buildMode === "form" || buildMode === "paste" || buildMode === "field") {
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-slate-100 bg-white">
-            <Table>
+          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <Table className="whitespace-nowrap">
               <TableHeader className="bg-slate-50">
                 <TableRow>
                   <TableHead className="text-slate-600">Client</TableHead>
@@ -766,7 +699,8 @@ if (buildMode === "form" || buildMode === "paste" || buildMode === "field") {
                         <TableCell>{client.lastActive ? new Date(client.lastActive).toLocaleDateString() : "—"}</TableCell>
                         <TableCell>{client.humanRequests?.toLocaleString() || 0}</TableCell>
                         <TableCell>{client.tourRequests?.toLocaleString() || 0}</TableCell>
-                        <TableCell className="flex gap-2">
+                        <TableCell>
+                          <div className="flex gap-2">
                           <Button
                             size="sm"
                             variant="outline"
@@ -810,6 +744,7 @@ if (buildMode === "form" || buildMode === "paste" || buildMode === "field") {
                           <Button size="sm" variant="secondary" onClick={() => viewClientConvos(client.clientId)}>
                             View Convos
                           </Button>
+                          </div>
                         </TableCell>
                         <TableCell>
                           <Button

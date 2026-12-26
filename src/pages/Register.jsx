@@ -115,18 +115,18 @@ export default function Register() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <form onSubmit={handleSubmit} className="bg-white shadow-md rounded-lg p-6 w-96">
-        <h2 className="text-2xl font-bold mb-4 text-center">Create Account</h2>
+    <div className="flex items-center justify-center min-h-screen flex-col gap-4 bg-slate-50 px-4 py-8">
+      <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm">
+        <h2 className="mb-5 text-center text-xl font-semibold tracking-tight text-slate-900">Create Account</h2>
 
-        {error && <div className="bg-red-100 text-red-700 p-2 rounded mb-3">{error}</div>}
-        {success && <div className="bg-green-100 text-green-700 p-2 rounded mb-3">{success}</div>}
+        {error && <div className="bg-red-100 text-red-700 mb-3 rounded-lg p-3 text-sm">{error}</div>}
+        {success && <div className="bg-green-100 text-green-700 mb-3 rounded-lg p-3 text-sm">{success}</div>}
 
         <div className="mb-3">
-          <label className="block mb-1 font-medium">Name</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Name</label>
           <input
             type="text"
-            className="w-full border rounded px-3 py-2"
+            className="w-full px-3 py-2 text-sm"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -135,10 +135,10 @@ export default function Register() {
         </div>
 
         <div className="mb-3">
-          <label className="block mb-1 font-medium">Email</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Email</label>
           <input
             type="email"
-            className="w-full border rounded px-3 py-2"
+            className="w-full px-3 py-2 text-sm"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -147,10 +147,10 @@ export default function Register() {
         </div>
 
         <div className="mb-3 relative">
-          <label className="block mb-1 font-medium">Password</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Password</label>
           <input
             type={showPassword ? "text" : "password"}
-            className="w-full border rounded px-3 py-2"
+            className="w-full px-3 py-2 text-sm"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -159,10 +159,10 @@ export default function Register() {
         </div>
 
         <div className="mb-4 relative">
-          <label className="block mb-1 font-medium">Confirm Password</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700">Confirm Password</label>
           <input
             type={showPassword ? "text" : "password"}
-            className="w-full border rounded px-3 py-2"
+            className="w-full px-3 py-2 text-sm"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             required
@@ -186,7 +186,7 @@ export default function Register() {
         <button
           type="submit"
           disabled={loading}
-          className={`w-full rounded py-2 font-medium text-white ${
+          className={`w-full rounded-lg py-2.5 text-sm font-medium text-white ${
             loading ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
           }`}
         >
@@ -200,6 +200,11 @@ export default function Register() {
           </Link>
         </p>
       </form>
+      <p className="text-xs text-slate-500">
+        <a href="/privacy.html" className="hover:text-slate-800 hover:underline">Privacy Policy</a>
+        <span className="mx-2">·</span>
+        <a href="/terms.html" className="hover:text-slate-800 hover:underline">Terms</a>
+      </p>
     </div>
   );
 }

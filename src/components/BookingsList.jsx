@@ -92,10 +92,10 @@ export default function BookingsList({ clientId, baseUrl, totalConversations = 0
       <CardHeader className="p-0 mb-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <CardTitle className="flex items-center gap-3 text-slate-900">
-            <CalendarDays size={18} className="text-violet-500" />
+            <CalendarDays size={18} className="text-blue-600" />
             <span className="text-lg font-medium">Bookings</span>
           </CardTitle>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {FILTERS.map((f) => (
               <Button
                 key={f.value}
@@ -138,15 +138,15 @@ export default function BookingsList({ clientId, baseUrl, totalConversations = 0
                     return (
                       <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
                         <div className={cancelled ? "opacity-50" : ""}>
-                          <div className="text-sm font-medium text-slate-900">
+                          <div className="text-base font-semibold tabular-nums text-slate-900">
                             {a.startTime}–{a.endTime}
-                            {a.staffName && <span className="text-slate-500 font-normal"> · {a.staffName}</span>}
+                            {a.staffName && <span className="text-sm text-slate-500 font-normal"> · {a.staffName}</span>}
                           </div>
                           <div className="text-sm text-slate-600">
                             {a.customer.name || "Unnamed"}
                             {a.customer.phone && <span> · {a.customer.phone}</span>}
                           </div>
-                          <div className="text-xs text-slate-400">
+                          <div className="text-xs text-slate-400 capitalize">
                             {a.bookingId} · via {a.channel}
                           </div>
                           {["pending", "needs_review"].includes(a.calendarSync) && (
@@ -159,7 +159,7 @@ export default function BookingsList({ clientId, baseUrl, totalConversations = 0
                         <div className="flex items-center gap-2">
                           <span
                             className={`text-xs px-2 py-0.5 rounded-full ${
-                              cancelled ? "bg-slate-100 text-slate-500" : "bg-emerald-50 text-emerald-700"
+                              cancelled ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"
                             }`}
                           >
                             {cancelled ? "Cancelled" : "Confirmed"}

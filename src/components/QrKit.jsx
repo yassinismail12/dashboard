@@ -82,7 +82,7 @@ export default function QrKit({ clientId, baseUrl }) {
     <Card className="p-5">
       <CardHeader className="p-0 mb-3">
         <CardTitle className="flex items-center gap-3 text-slate-900">
-          <QrCode size={18} className="text-sky-500" />
+          <QrCode size={18} className="text-blue-600" />
           <span className="text-lg font-medium">QR codes for your customers</span>
         </CardTitle>
         <p className="text-sm text-slate-500 mt-1">
